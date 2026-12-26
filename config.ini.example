@@ -1,0 +1,50 @@
+; VoiceChat 配置示例：复制为 config.ini 放在 VoiceChat.exe 同目录（build\config.ini）
+; 百度智能云 → 语音技术 → 应用列表 → 应用详情 → 展开，可看到 AppID / API Key / Secret Key
+
+[asr]
+appid=
+apikey=
+; 语音合成取 token 用（识别本身不需要 Secret Key）
+secret=
+; 15372 普通话（推荐，带标点）；1537 纯中文；19362 远场
+devpid=15372
+
+[llm]
+; 任意 OpenAI 兼容的 /chat/completions 完整地址
+baseurl=https://api.deepseek.com/v1/chat/completions
+model=deepseek-chat
+apikey=
+; 上面是普通对话默认示例。做屏幕操作（要看图）请换成支持图片输入的视觉模型，已实测 SiliconFlow：
+;   baseurl=https://api.siliconflow.cn/v1/chat/completions
+;   model=deepseek-ai/DeepSeek-V4.1-Flash
+;   apikey=SiliconFlow 的 key（pk- 开头）
+system=你是一个中文语音助手，回答简洁口语化，适合朗读，不要使用 Markdown 格式。
+
+[tts]
+; baidu = 百度语音合成（音色好、可调速，需要上面的 apiKey + secret）；local = 本机 SAPI
+engine=baidu
+; 音色：0 度小美 / 4 度小鹿 / 1 度逍遥 / 3 度丫丫 / 5 度小娇 / 5118 度小鹿Plus
+per=4
+; 语速 0-15，百度默认 5，越大越快
+spd=8
+
+[voice]
+; 手动说话方式：longpress = 长按说话，tap = 点击说话
+style=longpress
+
+[computer_use]
+; 主界面「屏幕操作（computer-use）」开关的默认勾选状态；勾选后发出的消息会走：截屏→模型→动作 DSL→注入→画圈批注→再截屏
+; 勾选「屏幕操作」= 进入悬浮窗工作模式：桌面置顶悬浮窗自动弹出，语音对话/AI 回答/任务进度都在悬浮窗里看（也可用 VoiceChat.exe --hud 直接启动）
+; 注意：需要一个支持图片输入的「视觉」模型（OpenAI vision content），deepseek-chat 不支持图片
+enabled=false
+; 单次任务最多步数（每步 = 截一张图 → 模型 → 执行动作 → 再截一张）；默认 50，可在程序「设置 → 屏幕操作最大步数」里修改（1–500）
+max_steps=50
+; 每步动作执行完到下一次截屏的等待毫秒数
+settle_ms=400
+; 是否允许批注层（circle / ellipse / pen / marker / label / caption），默认每个批注 60 秒过期
+annotate=true
+
+; [hud] 节不需要手填：只有你拖动过悬浮窗，程序才会把位置写进 config.ini 的 x / y
+; [hud]
+; x=1086
+; y=48

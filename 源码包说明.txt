@@ -1,0 +1,52 @@
+VoiceChat 1.0 源代码包（Windows 64 位，Qt 6.8.3 MSVC2022 x64）
+================================================================
+
+一、包内内容
+  src\                全部 C++/Qt 源码（ScreenCapture / WindowsInput / ScreenOverlay / ActionDsl /
+                       ComputerUseLoop / HudWindow / MainWindow / CuSelfTest 等 27 个源文件）
+  CMakeLists.txt      构建脚本（Release，Qt6 Core Gui Widgets Network Multimedia TextToSpeech WebSockets）
+  scripts\            构建/打包批处理（build.bat / pack.bat / env.bat）
+  tools\              自检与辅助工具源码（chatprobe / asrprobe / 单文件启动器 single_exe\launcher.cpp、launcher.rc；
+                       run_cu_evidence.ps1 一键端到端自检脚本）
+  docs\               设计文档 computer-use.md 与用户手册 使用说明.txt
+  samples\            语音音色/语速样例 mp3
+  config.ini.example  配置模板（不含任何真实密钥）；首次运行前复制为 config.ini 并填自己的 key
+  README.md           项目说明、构建方式、自检命令、设计取舍与踩坑记录
+
+二、未包含（按交付约定排除）
+  - 真实 config.ini（含本机用户的百度 / SiliconFlow 等密钥，绝不外发）
+  - build\ / build_next\ / dist\ 等构建产物与中间文件
+  - evindence\ 端到端验证证据（截图/日志留在工程目录）
+  - tools\single_exe\payload.zip 及编译出的 .exe/.obj/.res 等二进制
+
+三、构建（需自行安装依赖）
+  1) Qt 6.8.3 msvc2022_64（模块：Core Gui Widgets Network Multimedia TextToSpeech WebSockets，附 Qt Svg 运行时）
+  2) Visual Studio 2022 Build Tools（MSVC x64 + Windows SDK）
+  3) CMake 3.21+、Ninja
+  4) 按本机路径修改 scripts\build.bat 顶部的 SDK / QTDIR / vcvars64.bat 后运行 scripts\build.bat；
+     或手动：cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=<Qt6目录>
+             cmake --build build
+             windeployqt --release --no-translations --no-system-d3d-compiler build\VoiceChat.exe
+
+四、运行
+  便携目录：build\VoiceChat.exe（需与 Qt DLL、plugins 同目录；scripts\pack.bat 可生成 dist\VoiceChat 与 zip）。
+  单文件版：用 tools\single_exe\launcher.cpp 把便携目录内容打包为 payload.zip 嵌入 exe，首次运行解压到
+            %LOCALAPPDATA%\VoiceChat-Portable\app 后启动（详见最终交付说明中的单文件版使用方式）。
+
+五、功能要点（本次交付版本，第 12 轮）
+  - Skydive 式双工语音 + 电脑操作：截屏 → 视觉模型 → 动作 DSL（click/type/scroll/hotkey/circle/label…）→ SendInput → 再截屏
+  - 图标定位：模型按发给它的 1280×720 截图精确像素坐标定位（不再用 0..1000 归一化），闭区间映射到物理像素；
+    下一步截图用红色圆环+十字回标上一步实际落点，模型可据此纠偏；提示词要求目标视觉中心并禁止归一化/百分比
+  - 批注与划线：circle / ellipse / pen（line、underline、stroke 等价）/ marker（半透明高亮）/
+    label（bg=on|off、size=10..96、align=left|center|right，自动换行与屏幕边缘避让）/ caption；解析支持中文弯引号
+  - 速度：每步 settle 180ms；wait 每 200ms 抓帧比较，屏幕变化 ≥1.2% 或语音插话/停止立即结束（总时长上限 10000ms）
+  - 悬浮窗 HUD 工作模式：勾选「屏幕操作」或 --hud 即弹出置顶悬浮窗；悬浮窗免提免唤醒（直接说话即可），
+    任务中开口打断/插话；语音「暂停 / 继续 / 恢复」在 ASR partial 阶段即执行，暂停中重复说暂停保持暂停；
+    收起悬浮窗自动关麦；主窗口单独勾选免提仍保留「小乐」唤醒
+  - 屏幕操作最大步数默认 50，可在「设置 → 屏幕操作最大步数」修改（1–500）
+  - 界面不使用 emoji（全部为中文文字/简单符号）
+  - 自检：离线 54 项 / mock HTTP 6 项 / 主窗口+HUD 27 项 / 真实视觉模型 live 8 项（对比结论见工程 evindence\开源对比结论.md）
+
+六、安全提醒
+  - 本程序会把整屏截图发送到你配置的视觉模型接口；请只在授权环境使用。
+  - 请勿把带真实密钥的 config.ini 提交到公开仓库或发给他人。
